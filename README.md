@@ -24,9 +24,9 @@ cd AWS-lambdaiam-user-lark && bash deploy.sh
 全部在 `us-east-1`，因为 IAM 事件只投递到这个区域。
 
 - **CloudTrail Trail 和 S3 桶**：账号里已有可用的 Trail（包括组织级）就直接复用，没有才新建。
-- **Lambda** `iam-change-lark-notify`、它的 IAM 角色和日志组（保留 90 天）。
-- **SQS 死信队列** `iam-change-lark-notify-dlq`：发送失败的事件保留 14 天。
-- **EventBridge 规则** `iam-change-lark-notify`：匹配 IAM 和 CloudTrail 的写操作。
+- **Lambda** `iam-user-change-lark`、它的 IAM 角色和日志组（保留 90 天）。
+- **SQS 死信队列** `iam-user-change-lark-dlq`：发送失败的事件保留 14 天。
+- **EventBridge 规则** `iam-user-change-lark`：匹配 IAM 和 CloudTrail 的写操作。
 - **登录转发规则（可选）**：控制台登录事件分散在多个区域，选择开启后会在每个已启用区域建一条规则，汇总到 `us-east-1`。
 
 ## 谁的操作会通知
@@ -47,4 +47,8 @@ cd AWS-lambdaiam-user-lark && bash deploy.sh
 ## 收不到通知时
 
 1. 运行 `bash deploy.sh test`。测试卡片收不到，说明是 Lark 一侧的问题：检查 Webhook、签名密钥、关键词（可设为 `AWS`）和 IP 白名单。
-2. 测试卡片正常但真实操作没有通知，看 CloudWatch 日志组 `/aws/lambda/iam-change-lark-notify`，`SKIP` 行会写明跳过原因。
+2. 测试卡片正常但真实操作没有通知，看 CloudWatch 日志组 `/aws/lambda/iam-user-change-lark`，`SKIP` 行会写明跳过原因。
+
+## 与 AWS-lambdaiam-user 的关系
+
+[AWS-lambdaiam-user](https://github.com/userreksai/AWS-lambdaiam-user) 监控香港和新加坡区域，不包含 IAM 用户变更；本仓库补上这部分。两套资源的区域和名称都不同，可以在同一账号并存。它的 Trail 是单区域的，收不到 IAM 事件，所以本脚本不会复用它，而是另建一条多区域 Trail；香港和新加坡的管理事件因此会有第二份，按 CloudTrail 价格收费。

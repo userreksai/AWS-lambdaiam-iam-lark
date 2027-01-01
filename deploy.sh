@@ -10,14 +10,14 @@ set -euo pipefail
 REGION=us-east-1
 export AWS_REGION=$REGION AWS_DEFAULT_REGION=$REGION AWS_PAGER=""
 
-NAME=iam-change-lark-notify
+NAME=iam-user-change-lark
 RULE=$NAME
 FWD_RULE=$NAME-forward
 FWD_ROLE=$NAME-forward
 ROLE=$NAME-lambda
 DLQ=$NAME-dlq
 LOG_GROUP=/aws/lambda/$NAME
-TRAIL=iam-change-trail
+TRAIL=iam-user-change-trail
 WEBHOOK_PREFIX=https://open.larksuite.com/open-apis/bot/v2/hook/
 
 cd "$(dirname "${BASH_SOURCE[0]}")"
